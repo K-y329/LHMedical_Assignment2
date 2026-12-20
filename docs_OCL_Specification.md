@@ -10,9 +10,9 @@ OCL allows additional constraints to be specified for a UML model. An invariant 
 
 OCL does not make any changes to models and does not assign values. Instead, Java classes and methods check and maintain the model constraints during execution.
 
-Expressions refer to both classes and associations defined within the Assignment 1 model. UML attributes are used as specified (for example PatientID, DOB, CourseID, EstimatedCost, AppliedInsuranceSurcharge and IsRepeat). Association roles are specified in lowerCamelCase (for example patient, assignedPractitioners, treatmentPlan, treatmentCost and patientRecipient). Java fields employ PascalCase and use ‘Id’ to denote identifiers (for example PatientId and CourseId). OCL continues to use the original UML attribute names – PatientID and CourseID. Where UML attribute names in Assignment 1 differ from corresponding Java fields, OCL continues to use the UML attribute names. Details of how these map to Java are given below. The UML attribute Patient.DOB maps to the Java field Patient.DateOfBirth.
+Expressions refer to both classes and associations defined within the Assignment 1 model. UML attributes are used as specified (for example PatientID, DOB, CourseID, EstimatedCost, AppliedInsuranceSurcharge and IsRepeat). Association roles are specified in lowerCamelCase (for example patient, assignedPractitioners, treatmentPlan, treatmentCost and patientRecipient). Java fields employ PascalCase and use ‘Id’ to denote identifiers (for example PatientId and CourseId). OCL continues to use the original UML attribute names, PatientID and CourseID. Where UML attribute names in Assignment 1 differ from corresponding Java fields, OCL continues to use the UML attribute names. Details of how these map to Java are given below. The UML attribute Patient.DOB maps to the Java field Patient.DateOfBirth.
 
-In addition, two properties have different names in the Java version – TreatmentCost.AppliedInsuranceSurcharge (UML/OCL) maps to the Java field TreatmentCost.AdditionalSurcharge and Prescription.IsRepeat (UML/OCL) maps to Prescription.Repeatable (Java). Again OCL employs the UML names. InsurancePolicy.AdditionalSurcharge has the same name in both the UML and Java versions.
+In addition, two properties have different names in the Java version, TreatmentCost.AppliedInsuranceSurcharge (UML/OCL) maps to the Java field TreatmentCost.AdditionalSurcharge and Prescription.IsRepeat (UML/OCL) maps to Prescription.Repeatable (Java). Again OCL employs the UML names. InsurancePolicy.AdditionalSurcharge has the same name in both the UML and Java versions.
 
 Both CourseStatus and PrescriptionStatus in the Assignment 1 model are expressed as strings. However, to avoid non-valid states, the Java version uses enum types to represent these. Similarly, the original UML CostApprovalStatus and InsuranceApprovalStatus enums are also expressed as Java enums. In OCL, enum values are specified as EnumerationName::LiteralName.
 
@@ -60,7 +60,7 @@ The Java implementation also uses `CourseStatus`, `NotificationStatus` and `Pres
 
 ### 4.1 Patient and Practitioner identifiers
 
-```ocl
+```
 context Patient
 inv PositivePatientId:
     self.PatientID > 0
@@ -98,7 +98,7 @@ The Java implementation also rejects a date of birth later than the current date
 
 ### 4.2 TreatmentCourse relationships and status
 
-```ocl
+```
 context TreatmentCourse
 inv HasOnePatient:
     not self.patient.oclIsUndefined()
@@ -129,7 +129,7 @@ inv CompletedCourseHasFinalCost:
 
 ### 4.3 Patient navigation and optional medical history
 
-```ocl
+```
 context Patient
 inv OptionalMedicalHistoryBelongsToPatient:
     self.medicalHistory.oclIsUndefined() or
@@ -142,7 +142,7 @@ inv AllCoursesReferBackToPatient:
 
 ### 4.4 TreatmentPlan and TreatmentCost
 
-```ocl
+```
 context TreatmentPlan
 inv PositiveEstimatedDuration:
     self.EstimatedDuration > 0
@@ -186,7 +186,7 @@ inv ApprovedCostHasCurrentEstimate:
 
 ### 4.5 InsurancePolicy
 
-```ocl
+```
 context InsurancePolicy
 inv NonNegativeCoverageLimit:
     self.CoverageLimit >= 0
@@ -201,7 +201,7 @@ inv PolicyHasPatientAndProvider:
 
 ### 4.6 Notification and Prescription
 
-```ocl
+```
 context Notification
 inv ExactlyOneRecipient:
     not self.patientRecipient.oclIsUndefined() xor
@@ -221,7 +221,7 @@ inv IssuingPractitionerIsAssigned:
 
 ### 4.7 Bridge Pattern implementation
 
-```ocl
+```
 context TreatmentService
 inv HasDeliveryImplementation:
     not self.implementation.oclIsUndefined()
@@ -236,7 +236,7 @@ The implementation interface is required by the abstraction. Both `InHouseServic
 
 ### 5.1 Registering a patient and practitioner
 
-```ocl
+```
 context TreatmentManagementSystem::registerPatient(PatientRecord : Patient)
 pre PatientProvided:
     not PatientRecord.oclIsUndefined()
@@ -258,7 +258,7 @@ post PractitionerRegistered:
 
 ### 5.2 Creating a treatment course
 
-```ocl
+```
 context TreatmentManagementSystem::startTreatmentCourse(
     CourseId : Integer,
     PatientId : Integer,
@@ -306,7 +306,7 @@ post CourseIsRegistered:
 
 ### 5.3 Assigning an additional practitioner
 
-```ocl
+```
 context TreatmentCourse::assignPractitioner(AssignedPractitioner : Practitioner)
 pre PractitionerProvided:
     not AssignedPractitioner.oclIsUndefined()
@@ -319,7 +319,7 @@ post PractitionerAssigned:
 
 ### 5.4 Calculating an estimated treatment cost
 
-```ocl
+```
 context TreatmentCost::calculateEstimatedCost(
     BaseCost : Real,
     AdditionalCosts : Real)
@@ -327,6 +327,8 @@ pre NonNegativeBaseCost:
     BaseCost >= 0
 pre NonNegativeAdditionalCosts:
     AdditionalCosts >= 0
+pre NoPaymentsRecorded:
+    self.AmountPaid = 0
 post EstimateRecorded:
     self.EstimatedCost = BaseCost + AdditionalCosts
 post EstimateMarkedAvailable:
@@ -345,7 +347,7 @@ The Java method adds any service and delivery charges to `AdditionalCosts` befor
 
 ### 5.5 Requesting insurance approval
 
-```ocl
+```
 context TreatmentManagementSystem::requestInsuranceApproval(
     CourseId : Integer,
     PolicyId : Integer) : Boolean
@@ -359,6 +361,10 @@ pre CurrentEstimateExists:
     let CourseRecord = self.treatmentCourses->any(CourseItem : TreatmentCourse |
         CourseItem.CourseID = CourseId) in
         CourseRecord.treatmentCost.EstimateAvailable = true
+pre CostApprovalIsPending:
+    self.treatmentCourses->any(CourseItem : TreatmentCourse |
+        CourseItem.CourseID = CourseId).treatmentCost.CostApprovalStatus =
+        CostApprovalStatus::Pending
 pre PolicyBelongsToCoursePatient:
     let CourseRecord = self.treatmentCourses->any(CourseItem : TreatmentCourse |
         CourseItem.CourseID = CourseId) in
@@ -387,7 +393,7 @@ post DecisionStateRecorded:
 
 ### 5.6 Processing the insurance provider's decision
 
-```ocl
+```
 context TreatmentManagementSystem::processInsuranceDecision(
     CourseId : Integer,
     Decision : InsuranceApprovalStatus)
@@ -398,6 +404,13 @@ pre InsuranceDecisionIsPending:
     self.treatmentCourses->any(CourseItem : TreatmentCourse |
         CourseItem.CourseID = CourseId).treatmentCost.InsuranceApprovalStatus =
         InsuranceApprovalStatus::Pending
+pre SelectedPolicyExists:
+    not self.treatmentCourses->any(CourseItem : TreatmentCourse |
+        CourseItem.CourseID = CourseId).treatmentCost.insurancePolicy.oclIsUndefined()
+pre ApprovedPolicyIsValid:
+    Decision = InsuranceApprovalStatus::Approved implies
+        self.treatmentCourses->any(CourseItem : TreatmentCourse |
+            CourseItem.CourseID = CourseId).treatmentCost.insurancePolicy.checkPolicyValidity()
 pre DecisionIsFinal:
     Decision = InsuranceApprovalStatus::Approved or
     Decision = InsuranceApprovalStatus::Denied
@@ -408,7 +421,7 @@ post DecisionRecorded:
 
 ### 5.7 Handling an insurance denial
 
-```ocl
+```
 context TreatmentManagementSystem::handleInsuranceDenial(
     CourseId : Integer,
     AcceptsSelfPayment : Boolean)
@@ -424,6 +437,8 @@ post PatientDecisionApplied:
         CourseItem.CourseID = CourseId) in
         if AcceptsSelfPayment then
             CourseRecord.treatmentCost.SelfPayConfirmed = true and
+            CourseRecord.treatmentCost.InsuranceCoverageAmount = 0 and
+            CourseRecord.treatmentCost.AppliedInsuranceSurcharge = 0 and
             CourseRecord.treatmentCost.PatientPayableAmount =
                 CourseRecord.treatmentCost.EstimatedCost
         else
@@ -433,7 +448,7 @@ post PatientDecisionApplied:
 
 ### 5.8 Approving or rejecting treatment cost
 
-```ocl
+```
 context TreatmentManagementSystem::approveTreatmentCost(CourseId : Integer)
 pre CourseExists:
     self.treatmentCourses->exists(CourseItem : TreatmentCourse |
@@ -488,7 +503,7 @@ post CostRejected:
 
 ### 5.9 Recording a payment
 
-```ocl
+```
 context TreatmentCost::recordPayment(Amount : Real)
 pre PositivePayment:
     Amount > 0
@@ -508,10 +523,12 @@ post PaymentStatusUpdated:
 
 ### 5.10 Editing a treatment course
 
-```ocl
+```
 context TreatmentCourse::updatePlan(Description : String, DurationDays : Integer)
 pre CourseCanBeEdited:
     self.CourseStatus <> 'Completed' and self.CourseStatus <> 'Cancelled'
+pre NoPaymentsRecorded:
+    self.treatmentCost.AmountPaid = 0
 pre DescriptionProvided:
     not Description.oclIsUndefined() and Description.size() > 0
 pre PositiveDuration:
@@ -534,7 +551,7 @@ post CourseReturnsToPlanning:
 
 ### 5.11 Starting treatment
 
-```ocl
+```
 context TreatmentManagementSystem::startTreatment(CourseId : Integer)
 pre CourseExists:
     self.treatmentCourses->exists(CourseItem : TreatmentCourse |
@@ -549,7 +566,7 @@ post CourseInProgress:
 
 ### 5.12 Completing treatment
 
-```ocl
+```
 context TreatmentManagementSystem::completeTreatmentCourse(
     CourseId : Integer,
     FinalCost : Real)
@@ -579,7 +596,7 @@ post ActualEndDateRecorded:
 
 ### 5.13 Restarting treatment
 
-```ocl
+```
 context TreatmentManagementSystem::restartTreatmentCourse(
     CourseId : Integer,
     RestartFee : Real)
@@ -608,7 +625,7 @@ post CourseReturnsToPlanning:
 
 ### 5.14 Sending a notification
 
-```ocl
+```
 context TreatmentManagementSystem::sendNotification(
     CourseId : Integer,
     Message : String,
@@ -636,7 +653,7 @@ post NotificationLinkedToCourse:
 
 ### 5.15 Creating and repeating prescriptions
 
-```ocl
+```
 context TreatmentManagementSystem::createPrescription(
     CourseId : Integer,
     PractitionerId : Integer,
@@ -688,7 +705,7 @@ post MedicationDetailsPreserved:
 
 ### 5.16 Delivering a treatment service
 
-```ocl
+```
 context TreatmentManagementSystem::provideTreatmentService(
     CourseId : Integer,
     TreatmentServiceRecord : TreatmentService) : String
@@ -723,13 +740,13 @@ post ServiceChargeIsNonNegative:
 | TreatmentCourse - TreatmentCost | `1 : 1` | `not self.treatmentCost.oclIsUndefined()` |
 | InsuranceProvider - InsurancePolicy | Provider `0..*`; each policy `1` provider | `self.policies->forAll(PolicyItem : InsurancePolicy \| PolicyItem.provider = self)` |
 | Patient - InsurancePolicy | Patient `0..*`; each policy `1` patient | `self.insurancePolicies->forAll(PolicyItem : InsurancePolicy \| PolicyItem.patient = self)` |
-| InsurancePolicy - TreatmentCost | Policy `0..*`; each cost `0..1` policy | `self.insurancePolicy.oclIsUndefined() or self.insurancePolicy.patient = self.treatmentCourse.patient` (from a TreatmentCost context) |
-| TreatmentCourse - Notification | Course `1`; notifications `0..*` | `self.notifications->forAll(NotificationItem : Notification \| NotificationItem.treatmentCourse = self)` |
+| InsurancePolicy - TreatmentCost | Policy `0..*`; each cost `0..1` policy | `self.treatmentCost.insurancePolicy.oclIsUndefined() or self.treatmentCost.insurancePolicy.patient = self.patient` (from a TreatmentCourse context) |
+| TreatmentCourse - Notification | Course `1`; notifications `0..*` | `self.notifications` (from a TreatmentCourse context) |
 | Notification - recipient | Exactly one Patient OR Practitioner | `not self.patientRecipient.oclIsUndefined() xor not self.practitionerRecipient.oclIsUndefined()` |
 | TreatmentCourse - Prescription | Course `1`; prescriptions `0..*` | `self.prescriptions->forAll(PrescriptionItem : Prescription \| PrescriptionItem.treatmentCourse = self)` |
 | Practitioner - Prescription | Practitioner `1`; issued prescriptions `0..*` | `self.issuedPrescriptions->forAll(PrescriptionItem : Prescription \| PrescriptionItem.issuingPractitioner = self)` |
 
-The InsurancePolicy-TreatmentCost navigation expression is evaluated from a TreatmentCost context. In OCL, navigation through a single-valued association uses dot notation (for example, `CourseRecord.patient`). Navigation to multiple related objects returns a collection and collection operations use the arrow notation (`->`), such as `->size()`, `->notEmpty()`, `->includes()`, `->forAll()` and `->exists()`.
+The InsurancePolicy-TreatmentCost navigation expression is evaluated from a TreatmentCourse context because the Java `TreatmentCost` class does not store a reverse reference to its `TreatmentCourse`. The notification collection is also navigated from `TreatmentCourse` using `self.notifications`; the Java `Notification` class does not store a reverse reference to its course. In OCL, navigation through a single-valued association uses dot notation (for example, `CourseRecord.patient`). Navigation to multiple related objects returns a collection and collection operations use the arrow notation (`->`), such as `->size()`, `->notEmpty()`, `->includes()`, `->forAll()` and `->exists()`.
 
 ## 7. OCL-to-Java implementation mapping
 
