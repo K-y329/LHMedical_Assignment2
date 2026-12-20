@@ -71,16 +71,30 @@ public class TreatmentCourse {
         if (TreatmentPlan != null) ExpectedEndDate = StartDate.plusDays(TreatmentPlan.getEstimatedDuration());
     }
     public void updatePlan(String Description, int Duration) {
-        if (CourseStatusValue == CourseStatus.COMPLETED || CourseStatusValue == CourseStatus.CANCELLED) {
-            throw new IllegalStateException("A completed or cancelled course cannot be edited.");
-        }
-        if (TreatmentPlan == null) throw new IllegalStateException("Treatment plan has not been created.");
-        TreatmentPlan.updatePlan(Description, Duration);
-        TreatmentPlan.resetApproval();
-        refreshExpectedEndDate();
-        CourseStatusValue = CourseStatus.PLANNING;
-        if (TreatmentCost != null) TreatmentCost.invalidateEstimate();
+    if (CourseStatusValue == CourseStatus.COMPLETED || CourseStatusValue == CourseStatus.CANCELLED) {
+        throw new IllegalStateException("A completed or cancelled course cannot be edited.");
     }
+
+    if (TreatmentCost != null && TreatmentCost.getAmountPaid().signum() > 0) {
+        throw new IllegalStateException(
+            "A treatment plan cannot be edited after a payment has been recorded."
+        );
+    }
+
+    if (TreatmentPlan == null) {
+        throw new IllegalStateException("Treatment plan has not been created.");
+    }
+
+    TreatmentPlan.updatePlan(Description, Duration);
+    TreatmentPlan.resetApproval();
+    refreshExpectedEndDate();
+    CourseStatusValue = CourseStatus.PLANNING;
+
+    if (TreatmentCost != null) {
+        TreatmentCost.invalidateEstimate();
+    }
+}
+    
     public void markReady() {
         if (AssignedPractitioners.isEmpty() || ContactPractitioner == null || TreatmentPlan == null || TreatmentCost == null) {
             throw new IllegalStateException("Course requires a practitioner, contact practitioner, treatment plan and cost.");

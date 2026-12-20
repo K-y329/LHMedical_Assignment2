@@ -45,12 +45,18 @@ public class TreatmentCost {
     public void calculateEstimatedCost(BigDecimal BaseCost, BigDecimal AdditionalCosts) {
         requireNonNegative(BaseCost, "Base cost");
         requireNonNegative(AdditionalCosts, "Additional costs");
+        if (AmountPaid.signum() > 0) {
+    throw new IllegalStateException(
+        "A new estimate cannot replace a treatment cost after a payment has been recorded."
+    );
+}
         EstimatedCost = money(BaseCost.add(AdditionalCosts));
         PatientPayableAmount = EstimatedCost;
         InsuranceCoverageAmount = money(BigDecimal.ZERO);
         AdditionalSurcharge = money(BigDecimal.ZERO);
         CostApprovalState = CostApprovalStatus.PENDING;
         PaymentStatus = "Unpaid";
+        // A restarted treatment course begins a new financial cycle.
         AmountPaid = money(BigDecimal.ZERO);
         SelfPayConfirmed = false;
         FinalCostRecorded = false;
@@ -79,15 +85,21 @@ public class TreatmentCost {
     public void rejectCost() { CostApprovalState = CostApprovalStatus.REJECTED; }
     public void resetApproval() { CostApprovalState = CostApprovalStatus.PENDING; }
     public void invalidateEstimate() {
-        EstimateAvailable = false;
-        CostApprovalState = CostApprovalStatus.PENDING;
-        InsuranceApprovalState = InsuranceApprovalStatus.NOT_REQUIRED;
-        SelectedInsurancePolicy = null;
-        InsuranceCoverageAmount = money(BigDecimal.ZERO);
-        AdditionalSurcharge = money(BigDecimal.ZERO);
-        PatientPayableAmount = money(BigDecimal.ZERO);
-        SelfPayConfirmed = false;
+    if (AmountPaid.signum() > 0) {
+        throw new IllegalStateException(
+            "An estimate cannot be invalidated after a payment has been recorded."
+        );
     }
+
+    EstimateAvailable = false;
+    CostApprovalState = CostApprovalStatus.PENDING;
+    InsuranceApprovalState = InsuranceApprovalStatus.NOT_REQUIRED;
+    SelectedInsurancePolicy = null;
+    InsuranceCoverageAmount = money(BigDecimal.ZERO);
+    AdditionalSurcharge = money(BigDecimal.ZERO);
+    PatientPayableAmount = money(BigDecimal.ZERO);
+    SelfPayConfirmed = false;
+}
     public void recordPayment(BigDecimal Amount) {
         requireNonNegative(Amount, "Payment amount");
         if (Amount.signum() == 0) throw new IllegalArgumentException("Payment amount must be greater than zero.");
