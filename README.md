@@ -77,7 +77,6 @@ LHMedical_Assignment2_FinalProject/
 - Records are held in memory and are not saved to a production database.
 - Insurance-provider responses are simulated; there is no live insurer or payment-gateway connection.
 - The application has no GUI, authentication service, external hospital API, production security controls or clinical audit integration.
-- This is an academic prototype for the selected use case, not a deployable hospital information system.
 
 ## Main supporting document
 
