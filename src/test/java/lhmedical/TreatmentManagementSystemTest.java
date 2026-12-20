@@ -287,6 +287,60 @@ public class TreatmentManagementSystemTest {
     }
 
     @Test
+    public void treatmentPlanCannotBeEditedAfterPayment() {
+        TreatmentCourse TreatmentCourseRecord = createApprovedCourse();
+
+        TreatmentSystem.recordPayment(
+                TreatmentCourseRecord.getCourseID(), bd("40"));
+
+        assertThrows(IllegalStateException.class, () ->
+                TreatmentSystem.editTreatmentCourse(
+                        TreatmentCourseRecord.getCourseID(),
+                        "Revised treatment", 14));
+
+        assertEquals(10,
+                TreatmentCourseRecord.getTreatmentPlan().getEstimatedDuration());
+        assertMoney("40.00",
+                TreatmentCourseRecord.getTreatmentCost().getAmountPaid());
+    }
+
+    @Test
+    public void treatmentEstimateCannotBeRecalculatedAfterPayment() {
+        TreatmentCourse TreatmentCourseRecord = createApprovedCourse();
+
+        TreatmentSystem.recordPayment(
+                TreatmentCourseRecord.getCourseID(), bd("40"));
+
+        assertThrows(IllegalStateException.class, () ->
+                TreatmentSystem.estimateTreatmentCost(
+                        TreatmentCourseRecord.getCourseID(), bd("500"), bd("0")));
+
+        assertMoney("400.00",
+                TreatmentCourseRecord.getTreatmentCost().getEstimatedCost());
+        assertMoney("40.00",
+                TreatmentCourseRecord.getTreatmentCost().getAmountPaid());
+        assertEquals("Partially Paid",
+                TreatmentCourseRecord.getTreatmentCost().getPaymentStatus());
+    }
+
+    @Test
+    public void treatmentEstimateCannotBeInvalidatedAfterPayment() {
+        TreatmentCourse TreatmentCourseRecord = createApprovedCourse();
+
+        TreatmentSystem.recordPayment(
+                TreatmentCourseRecord.getCourseID(), bd("40"));
+
+        assertThrows(IllegalStateException.class, () ->
+                TreatmentCourseRecord.getTreatmentCost().invalidateEstimate());
+
+        assertTrue(TreatmentCourseRecord.getTreatmentCost().isEstimateAvailable());
+        assertMoney("40.00",
+                TreatmentCourseRecord.getTreatmentCost().getAmountPaid());
+        assertEquals("Partially Paid",
+                TreatmentCourseRecord.getTreatmentCost().getPaymentStatus());
+    }
+
+    @Test
     public void treatmentCanStartOnlyAfterApproval() {
         TreatmentCourse TreatmentCourseRecord = createApprovedCourse();
         TreatmentSystem.startTreatment(TreatmentCourseRecord.getCourseID());
