@@ -1,6 +1,6 @@
-# LH Medical Treatment Management System - NetBeans Project
+# **LH Medical Treatment Management System - NetBeans Project**
 
-This is the Java source project for Assignment 2. It implements the selected **Manage Patient Treatment Course** use case from Assignment 1.
+This is the Java source project for Software Engineering Assignment 2. It implements the selected **Manage Patient Treatment Course** use case from Assignment 1.
 
 The project is intended to be opened, built, run and tested **inside Apache NetBeans IDE**. It is supplied as source code.
 
@@ -11,14 +11,13 @@ The project is intended to be opened, built, run and tested **inside Apache NetB
 - Build system: Apache Maven
 - Test framework: JUnit 4.13.2
 - User interface: Console demonstration; a GUI is not required by the assignment brief
--
 
 ## Open the project in NetBeans
 
-1. Extract `LHMedical_Assignment2_NetBeans_Project.zip` to a normal folder.
+1. Extract the NetBeans project ZIP to a normal folder.
 2. Open Apache NetBeans.
 3. Choose **File \> Open Project**.
-4. Select the extracted `LHMedical_Assignment2_FinalProject` folder. It contains the Maven `pom.xml` file.
+4. Select the extracted `LHMedical_Assignment2` folder. It contains the Maven `pom.xml` file.
 5. If prompted, select a JDK 17 or later Java platform.
 6. Allow Maven to resolve the project plugins and JUnit 4.13.2 dependency. The first build requires an internet connection if the dependencies are not already cached.
 
@@ -38,10 +37,13 @@ The demonstration uses fictional seed data. It shows patient and medical-history
 3. To run only the test class, open `src/test/java/lhmedical/TreatmentManagementSystemTest.java`, right-click in the editor and choose **Test File**.
 4. NetBeans/Maven runs the 42 JUnit 4 test methods and displays the result in the Test Results and Output windows.
 
+The project is configured with JUnit 4.13.2 in `pom.xml`. Maven may need internet access the first time to download JUnit and the Maven plugins. The final 42-test JUnit 4 suite was run in NetBeans and the reported result was 42 tests, 0 failures, 0 errors and 0 skipped, with **BUILD SUCCESS**.
+
 ## Project structure
 
 ```
-LHMedical_Assignment2_FinalProject/
+LHMedical_Assignment2/
+|-- .gitignore
 |-- pom.xml
 |-- nbactions.xml
 |-- README.md
